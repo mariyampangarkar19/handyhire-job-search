@@ -1,4 +1,4 @@
-from trove.verify import api_url, interpret, parse
+from handyhire.verify import api_url, interpret, parse
 
 
 def test_parse_greenhouse_eu():

@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from trove.profile import load
-from trove.score import score, years_asked
+from handyhire.profile import load
+from handyhire.score import score, years_asked
 
 PROFILE = load(Path(__file__).parent.parent / "profile.example.toml")
 

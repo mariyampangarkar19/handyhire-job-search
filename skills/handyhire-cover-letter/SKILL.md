@@ -1,5 +1,5 @@
 ---
-name: trove-cover-letter
+name: handyhire-cover-letter
 description: Write a short cover letter or "why do you want to work here" answer from facts.md and one verified detail about the company. Use when an application asks for a letter, a motivation statement or a why-us answer.
 ---
 

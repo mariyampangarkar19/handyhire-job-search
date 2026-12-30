@@ -1,5 +1,5 @@
 ---
-name: trove-experience-miner
+name: handyhire-experience-miner
 description: Interview the person to find experience their resume leaves out, and add it to facts.md as checkable statements. Use when they say their resume undersells them, they "forgot" what they did, or before tailoring for a role with gaps.
 ---
 

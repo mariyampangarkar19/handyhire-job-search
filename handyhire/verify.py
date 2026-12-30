@@ -4,7 +4,7 @@ Career pages often keep a closed job's URL alive (or redirect it to a search pag
 page proves nothing. The public job-board APIs answer the real question: is this job id still on
 the board?
 
-    python -m trove verify roles.json          # adds "live": true/false/null to each role
+    python -m handyhire verify roles.json          # adds "live": true/false/null to each role
 """
 import json
 import re
@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from urllib.parse import urlparse
 
 TIMEOUT = 15
-UA = "trove-verify/0.2 (+https://github.com/mariyampangarkar19/trove)"
+UA = "handyhire-verify/0.2 (+https://github.com/mariyampangarkar19/handyhire-job-search)"
 
 
 @dataclass

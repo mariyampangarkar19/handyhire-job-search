@@ -1,4 +1,4 @@
-# Trove profile: everything the engine knows about you lives here.
+# HandyHire profile: everything the engine knows about you lives here.
 # Copy to profile.toml (git-ignored) and edit. No code changes needed.
 
 name = "Your Name"

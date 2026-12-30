@@ -1,4 +1,4 @@
-"""Command line: python -m trove <command>
+"""Command line: python -m handyhire <command>
 
   find   "<search term>" "<location>" <country> [-o roles.json]   leads from LinkedIn/Indeed/Glassdoor/Naukri
   verify roles.json [-o roles.json]                             is each posting still open? (ATS APIs)
@@ -56,7 +56,7 @@ def cmd_score(roles, prof):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="trove", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(prog="handyhire", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("find"); f.add_argument("term"); f.add_argument("location"); f.add_argument("country")
     for name in ("verify", "score", "pipeline"):

@@ -1,5 +1,5 @@
 ---
-name: trove-interview-coach
+name: handyhire-interview-coach
 description: Run a mock interview for a specific posting, score each answer and build a reusable story bank. Use when the person has an interview coming, asks to practise, or wants feedback on an answer.
 ---
 

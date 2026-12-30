@@ -1,5 +1,5 @@
 ---
-name: trove-referral
+name: handyhire-referral
 description: For a role at a large company, find one senior person worth asking for a referral and draft a short, specific note. Use when a posting is at an MNC or big company, or the person asks for a referral message, a connection note or a cold email to a hiring leader.
 ---
 

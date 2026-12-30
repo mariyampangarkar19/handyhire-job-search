@@ -8,7 +8,7 @@ Write plain, checkable statements. If it isn't here, no skill will claim it.
 - Moved nightly reports from spreadsheets to a Python ETL job on AWS Lambda.
 
 ## Projects
-- Trove: job matching pipeline (Python, ATS APIs, Google Sheets).
+- HandyHire: job matching pipeline (Python, ATS APIs, Google Sheets).
 
 ## Education
 - B.Tech Computer Science, Example University, 2023

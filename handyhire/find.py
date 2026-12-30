@@ -1,8 +1,8 @@
 """Find postings on the big boards with JobSpy (MIT, optional install: pip install python-jobspy).
 
 Boards are good for discovery and bad for links: aggregator URLs expire and redirect. So every
-board hit is only a lead; Trove keeps the company's own ATS link when the board gives one, and
-`trove verify` must pass before a role reaches the shortlist.
+board hit is only a lead; HandyHire keeps the company's own ATS link when the board gives one, and
+`handyhire verify` must pass before a role reaches the shortlist.
 """
 
 SITES = ["linkedin", "indeed", "glassdoor", "naukri"]
