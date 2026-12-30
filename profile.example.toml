@@ -1,0 +1,37 @@
+# Trove profile: everything the engine knows about you lives here.
+# Copy to profile.toml (git-ignored) and edit. No code changes needed.
+
+name = "Your Name"
+years_experience = 3.5
+
+# Skills you can defend in an interview. Matching is case-insensitive.
+skills = [
+  "python", "typescript", "react", "node.js", "sql", "postgresql", "aws",
+  "docker", "fastapi", "rag", "langchain", "llm", "rest apis", "etl",
+]
+
+# Titles you want, and title words that mean "not for me yet".
+target_titles = ["software engineer", "backend engineer", "full stack", "ai engineer",
+                 "data engineer", "forward deployed", "technical analyst", "product analyst"]
+skip_title_words = ["senior", "sr.", "staff", "lead", "principal", "head of", "director"]
+
+# Main language of the role. A role built on one of these is skipped.
+skip_languages = ["java", "kotlin", "golang", "c++", "scala", ".net"]
+
+# Markets you apply to, and whether you already have the right to work there.
+# Without it, roles that say "no sponsorship" or "must already have the right to work" are skipped,
+# and roles that offer sponsorship or relocation get a boost.
+[markets.UAE]
+right_to_work = true
+
+[markets.Germany]
+right_to_work = false
+
+[markets.Netherlands]
+right_to_work = false
+
+[markets.Ireland]
+right_to_work = false
+
+[markets.India]
+right_to_work = true

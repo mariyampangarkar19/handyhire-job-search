@@ -1,12 +1,50 @@
 # Trove
 
-A scheduled matching pipeline that scores job postings against a skills profile, checks that every posting is still live, and hands a person a short, ranked list to choose from. For big companies it also finds a senior person worth asking for a referral and drafts the message. It never applies or sends anything: a human reads every role and every draft and decides.
+**An open-source kit for the whole job search, built for people applying across borders.**
 
-I built it in October 2026 for my own job search across six markets (UAE, Germany, Netherlands, Ireland, Luxembourg and India). The problem it solves is noise, not volume: most job boards are full of expired, duplicate or poorly matched postings, so Trove filters hard and keeps at most 20 roles per run.
+Most job-search tools do one thing: a resume builder, a board scraper, a tracker, an interview bot. Trove puts the whole loop in one repo, as small pieces that work on their own or together: find roles, check they are still open, decide go or skip, tailor the resume truthfully, write the letter, ask for a referral, track it and practise for the interview.
+
+It is built around three things the others mostly skip:
+
+- **Borders.** Your profile says where you have the right to work. Roles that need it and you don't have it are dropped; roles that offer sponsorship or relocation move up. Made for UAE, EU and India searches, not just one country.
+- **Dead links.** Every posting is checked against the ATS's own API (Greenhouse, Lever, Ashby) before you see it.
+- **Truth.** Everything written for you comes from one facts file. No invented skills, numbers or emails, and nothing is ever sent or submitted for you.
+
+## What's in the box
+
+| Stage | Piece | Type |
+|---|---|---|
+| Find | `python -m trove find "<term>" "<location>" <country>` (LinkedIn, Indeed, Glassdoor, Naukri via [JobSpy](https://github.com/speedyapply/JobSpy)) | CLI |
+| Verify | `python -m trove verify roles.json` | CLI |
+| Decide | `python -m trove score roles.json` and [`trove-go-or-skip`](skills/trove-go-or-skip/SKILL.md) | CLI + skill |
+| Remember | [`trove-experience-miner`](skills/trove-experience-miner/SKILL.md): finds experience your resume forgot | skill |
+| Tailor | [`trove-tailor`](skills/trove-tailor/SKILL.md) and `resumes/build_resumes.py` (every resume version from one source) | skill + script |
+| Write | [`trove-cover-letter`](skills/trove-cover-letter/SKILL.md) | skill |
+| Ask | [`trove-referral`](skills/trove-referral/SKILL.md): one senior contact, one real hook, a short note | skill |
+| Track | `tools/tracker.py` (Excel, dedupe, resume routing) and `tools/sheet_rows.py` (Google Sheets) | script |
+| Practise | [`trove-interview-coach`](skills/trove-interview-coach/SKILL.md): mock questions, scored answers, a story bank | skill |
+
+## Quick start
+
+```bash
+git clone https://github.com/mariyampangarkar19/trove && cd trove
+cp profile.example.toml profile.toml   # your markets, right to work, skills
+cp facts.example.md facts.md           # the only facts anything may claim about you
+pip install -r requirements.txt        # add python-jobspy for `find`
+
+python -m trove pipeline examples/roles.example.json   # verify, then score, keep what's live and a go
+mkdir -p ~/.claude/skills && cp -r skills/trove-* ~/.claude/skills/   # install the skills
+```
+
+See [`docs/ROADMAP.md`](docs/ROADMAP.md) for what's next.
+
+## The scheduled pipeline
+
+I run Trove for my own search as a scheduled pipeline: it scores postings against a skills profile, checks every posting is still live, and hands me a short, ranked list. For big companies it also finds a senior person worth asking for a referral and drafts the message. It never applies or sends anything.
 
 > **Status:** in daily use since 18 Oct 2026.
 
-## How it works
+### How it works
 
 | Step | How |
 |---|---|
@@ -36,7 +74,7 @@ flowchart LR
     GS & OT --> H[Person reviews, applies and sends]
 ```
 
-## Design choices
+### Design choices
 
 - **A human makes every decision.** Trove ranks, verifies and drafts; it has no ability to submit applications or send messages.
 - **Referrals beat volume.** Cold applications to large companies are mostly screened by software, so the pipeline changed in November: fewer, better-fit roles, and for big companies a short, specific note to a senior person before applying. Every draft cites its hook and uses only verified facts.
@@ -44,7 +82,7 @@ flowchart LR
 - **Rules live in a plain file.** The rubric and filters are one Markdown file, so behaviour changes without code changes and every run is consistent.
 - **The profile is config.** The same engine can match any skills profile to any set of postings.
 
-## Evals (in progress)
+### Evals (in progress)
 
 The tracker holds about 95 real decisions where a person chose to act on a shortlisted role or skip it. That makes a labelled dataset for measuring the ranking:
 
@@ -52,10 +90,9 @@ The tracker holds about 95 real decisions where a person chose to act on a short
 - Rank correlation between fit score and those choices
 - Tracked over time, so every rubric change shows whether it helped
 
-## Run it yourself
+### Tracker commands
 
 ```bash
-pip install -r requirements.txt
 python3 tools/tracker.py create                          # new tracker workbook
 python3 tools/tracker.py add examples/roles.example.json # add roles (skips duplicates)
 cd tools && python3 sheet_rows.py 1 2                    # rows in Google Sheet layout
