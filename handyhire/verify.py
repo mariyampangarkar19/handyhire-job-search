@@ -1,0 +1,86 @@
+"""Check that a posting is still open by asking the ATS's own API, not the HTML page.
+
+Career pages often keep a closed job's URL alive (or redirect it to a search page), so a 200 on the
+page proves nothing. The public job-board APIs answer the real question: is this job id still on
+the board?
+
+    python -m handyhire verify roles.json          # adds "live": true/false/null to each role
+"""
+import json
+import re
+import urllib.error
+import urllib.request
+from dataclasses import dataclass
+from urllib.parse import urlparse
+
+TIMEOUT = 15
+UA = "handyhire-verify/0.2 (+https://github.com/mariyampangarkar19/handyhire-job-search)"
+
+
+@dataclass
+class Check:
+    live: bool | None  # None = could not tell (unsupported ATS or network error)
+    ats: str
+    detail: str
+    title: str = ""
+
+
+def parse(url: str) -> tuple[str, dict] | None:
+    """Return (ats, ids) for a supported posting URL."""
+    u = urlparse(url)
+    host, parts = u.netloc.lower(), [p for p in u.path.split("/") if p]
+    if "greenhouse.io" in host:
+        gh_jid = re.search(r"gh_jid=(\d+)", u.query)
+        if "jobs" in parts:
+            i = parts.index("jobs")
+            if i >= 1 and i + 1 < len(parts) and parts[i + 1].isdigit():
+                return "greenhouse", {"board": parts[i - 1], "job": parts[i + 1], "eu": ".eu." in host}
+        if gh_jid and parts:
+            return "greenhouse", {"board": parts[0], "job": gh_jid.group(1), "eu": ".eu." in host}
+    if host.endswith("lever.co") and len(parts) >= 2:
+        return "lever", {"board": parts[0], "job": parts[1], "eu": ".eu." in host}
+    if host == "jobs.ashbyhq.com" and len(parts) >= 2:
+        return "ashby", {"board": parts[0], "job": parts[1]}
+    return None
+
+
+def api_url(ats: str, ids: dict) -> str:
+    if ats == "greenhouse":
+        base = "boards-api.eu.greenhouse.io" if ids["eu"] else "boards-api.greenhouse.io"
+        return f"https://{base}/v1/boards/{ids['board']}/jobs/{ids['job']}"
+    if ats == "lever":
+        base = "api.eu.lever.co" if ids["eu"] else "api.lever.co"
+        return f"https://{base}/v0/postings/{ids['board']}/{ids['job']}"
+    if ats == "ashby":
+        return f"https://api.ashbyhq.com/posting-api/job-board/{ids['board']}"
+    raise ValueError(ats)
+
+
+def interpret(ats: str, ids: dict, status: int, body: dict | None) -> Check:
+    """Turn an API answer into a verdict. Pure, so it is tested without the network."""
+    if status == 404:
+        return Check(False, ats, "not on the board any more")
+    if status != 200 or body is None:
+        return Check(None, ats, f"API answered {status}")
+    if ats == "ashby":
+        for job in body.get("jobs", []):
+            if str(job.get("id")) == ids["job"] or ids["job"] in str(job.get("jobUrl", "")):
+                return Check(bool(job.get("isListed", True)), ats, "listed", job.get("title", ""))
+        return Check(False, ats, "not on the board any more")
+    title = body.get("title") or body.get("text") or ""
+    return Check(True, ats, "open", title)
+
+
+def check(url: str) -> Check:
+    parsed = parse(url)
+    if not parsed:
+        return Check(None, "unknown", "ATS not supported yet; check by hand")
+    ats, ids = parsed
+    req = urllib.request.Request(api_url(ats, ids), headers={"User-Agent": UA, "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            return interpret(ats, ids, r.status, json.load(r))
+    except urllib.error.HTTPError as e:
+        return interpret(ats, ids, e.code, None)
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
+        return Check(None, ats, f"network error: {e}")
