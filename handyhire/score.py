@@ -16,7 +16,12 @@ NO_SPONSOR = [
 ]
 SPONSOR = [r"visa sponsorship (is )?(available|provided|offered)", r"we (can|will|do) sponsor",
            r"relocation (support|package|assistance)", r"blue card", r"we sponsor visas"]
-YEARS = re.compile(r"(\d{1,2})\s*\+?\s*(?:-\s*\d{1,2}\s*)?(?:years|yrs)", re.I)
+# "3+ years of experience", "3-5 yrs experience", "experience: 4 years", "minimum of 5 years". A bare
+# "10 years" (company age, benefits) is ignored, so it can't skip a good role by accident.
+YEARS = re.compile(
+    r"(\d{1,2})\s*\+?\s*(?:-|to)?\s*(?:\d{1,2}\s*\+?\s*)?(?:years?|yrs?)\s*(?:of\s+)?(?:\w+\s+){0,3}?(?:experience|exp\b)"
+    r"|experience[^.\d]{0,30}?(\d{1,2})\s*\+?\s*(?:years?|yrs?)"
+    r"|(?:minimum|at least|min\.?)\s+(?:of\s+)?(\d{1,2})\s*\+?\s*(?:years?|yrs?)", re.I)
 
 
 @dataclass
@@ -36,7 +41,7 @@ def _words(text):
 
 
 def years_asked(text: str) -> int | None:
-    found = [int(m.group(1)) for m in YEARS.finditer(text or "")]
+    found = [int(next(g for g in m.groups() if g)) for m in YEARS.finditer(text or "")]
     found = [y for y in found if y <= 20]
     return min(found) if found else None
 

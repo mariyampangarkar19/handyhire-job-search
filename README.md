@@ -14,7 +14,7 @@ It is built around three things the others mostly skip:
 
 | Stage | Piece | Type |
 |---|---|---|
-| Find | `python -m handyhire find "<term>" "<location>" <country>` (LinkedIn, Indeed, Glassdoor, Naukri via [JobSpy](https://github.com/speedyapply/JobSpy)) | CLI |
+| Find | `python -m handyhire find "<term>" "<location>" <country>` (LinkedIn and Indeed, plus Naukri for India, via [JobSpy](https://github.com/speedyapply/JobSpy)) | CLI |
 | Verify | `python -m handyhire verify roles.json` | CLI |
 | Decide | `python -m handyhire score roles.json` and [`handyhire-go-or-skip`](skills/handyhire-go-or-skip/SKILL.md) | CLI + skill |
 | Remember | [`handyhire-experience-miner`](skills/handyhire-experience-miner/SKILL.md): finds experience your resume forgot | skill |
@@ -30,9 +30,9 @@ It is built around three things the others mostly skip:
 git clone https://github.com/mariyampangarkar19/handyhire-job-search && cd handyhire-job-search
 cp profile.example.toml profile.toml   # your markets, right to work, skills
 cp facts.example.md facts.md           # the only facts anything may claim about you
-pip install -r requirements.txt        # add python-jobspy for `find`
+pip install -e .                       # Python 3.11+; use ".[boards]" to add board search
 
-python -m handyhire pipeline examples/roles.example.json   # verify, then score, keep what's live and a go
+handyhire pipeline examples/roles.example.json   # verify, then score, keep what's live and a go
 mkdir -p ~/.claude/skills && cp -r skills/handyhire-* ~/.claude/skills/   # install the skills
 ```
 
@@ -84,7 +84,7 @@ flowchart LR
 
 ### Evals (in progress)
 
-The tracker holds about 95 real decisions where a person chose to act on a shortlisted role or skip it. That makes a labelled dataset for measuring the ranking:
+Every shortlisted role ends with a person's decision to act on it or skip it. Those decisions make a labelled dataset for measuring the ranking:
 
 - Precision of the top 20 against roles the person chose
 - Rank correlation between fit score and those choices

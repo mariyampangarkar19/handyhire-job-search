@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "handyhire"
+version = "0.2.1"
+description = "The all-in-one job search toolkit for applying abroad: find, verify, tailor, refer, practise."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["openpyxl>=3.1"]
+keywords = ["job-search", "resume", "ats", "visa-sponsorship", "claude-code"]
+
+[project.optional-dependencies]
+boards = ["python-jobspy"]
+dev = ["pytest"]
+
+[project.scripts]
+handyhire = "handyhire.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/mariyampangarkar19/handyhire-job-search"
+
+[tool.setuptools]
+packages = ["handyhire"]

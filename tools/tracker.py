@@ -99,6 +99,23 @@ def stable_link(url):
     return url
 
 
+FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
+def safe(value):
+    """Stop text from a job board being read as a spreadsheet formula (formula injection)."""
+    if isinstance(value, str) and value.startswith(FORMULA_START):
+        return "'" + value
+    return value
+
+
+def safe_url(url):
+    url = stable_link(str(url or "").strip())
+    if not re.match(r"^https?://", url, re.I):
+        raise ValueError(f"not an http(s) link: {url[:60]!r}")
+    return url
+
+
 def write_row(ws, r, idx, job):
     c = lambda h: f"{COL[h]}{r}"
     ws[c("ID")] = idx
@@ -109,14 +126,14 @@ def write_row(ws, r, idx, job):
     for h, k in [("Country", "country"), ("City", "city"), ("Company", "company"), ("Role", "title"),
                  ("Source", "source"), ("Posted", "posted"), ("Sponsorship", "sponsorship"),
                  ("Why it fits", "fit_notes")]:
-        ws[c(h)] = job.get(k, "")
-    ws[c("Link")] = stable_link(job["url"])
-    ws[c("Link")].hyperlink = stable_link(job["url"])
+        ws[c(h)] = safe(job.get(k, ""))
+    ws[c("Link")] = safe_url(job["url"])
+    ws[c("Link")].hyperlink = safe_url(job["url"])
     ws[c("Link")].font = Font(color="0563C1", underline="single")
     ws[c("Resume (auto)")] = resume_formula(r)
-    ws[c("Resume override")] = job.get("resume_override", "")
+    ws[c("Resume override")] = safe(job.get("resume_override", ""))
     ws[c("Resume to send")] = f'=IF({c("Resume override")}<>"",{c("Resume override")},{c("Resume (auto)")})'
-    ws[c("Tweak: add these JD keywords (only if true)")] = job.get("tweak", tweak(job.get("key_skills")))
+    ws[c("Tweak: add these JD keywords (only if true)")] = safe(job.get("tweak", tweak(job.get("key_skills"))))
     ws[c("Status")] = "To apply"
     ws[c("Follow-up due")] = f'=IF({c("Date applied")}="","",WORKDAY({c("Date applied")},5))'
     ws[c("Follow-up due")].number_format = "yyyy-mm-dd"
