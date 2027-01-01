@@ -55,3 +55,9 @@ def test_years_asked():
     assert years_asked("3-5 years of experience") == 3
     assert years_asked("at least 4+ yrs") == 4
     assert years_asked("no number here") is None
+
+
+def test_years_ignores_unrelated_numbers():
+    assert years_asked("Founded 10 years ago, we offer 25 days of leave.") is None
+    assert years_asked("5+ years of professional software experience") == 5
+    assert years_asked("Experience: 4 years in backend roles") == 4

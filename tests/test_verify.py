@@ -31,3 +31,30 @@ def test_interpret():
     ashby = ("ashby", {"board": "a", "job": "x1"})
     assert interpret(*ashby, 200, {"jobs": [{"id": "x1", "title": "Eng", "isListed": True}]}).live
     assert interpret(*ashby, 200, {"jobs": [{"id": "other"}]}).live is False
+
+
+def test_eu_greenhouse_falls_back_to_global_host(monkeypatch):
+    import io
+    import json
+    import urllib.error
+
+    from handyhire import verify
+
+    tried = []
+
+    class Resp(io.BytesIO):
+        status = 200
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def opener(req, timeout):
+        tried.append(req.full_url)
+        if ".eu." in req.full_url:
+            raise urllib.error.URLError("no such host")
+        return Resp(json.dumps({"title": "Engineer"}).encode())
+
+    monkeypatch.setattr(verify.urllib.request, "urlopen", opener)
+    c = verify.check("https://job-boards.eu.greenhouse.io/acme/jobs/1")
+    assert c.live and c.title == "Engineer"
+    assert tried == ["https://boards-api.eu.greenhouse.io/v1/boards/acme/jobs/1",
+                     "https://boards-api.greenhouse.io/v1/boards/acme/jobs/1"]

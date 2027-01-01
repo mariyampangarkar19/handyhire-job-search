@@ -1,6 +1,6 @@
-"""Command line: python -m handyhire <command>
+"""Command line: handyhire <command>  (or python -m handyhire <command>)
 
-  find   "<search term>" "<location>" <country> [-o roles.json]   leads from LinkedIn/Indeed/Glassdoor/Naukri
+  find   "<search term>" "<location>" <country> [-o roles.json]   leads from LinkedIn, Indeed (+ Naukri for India)
   verify roles.json [-o roles.json]                             is each posting still open? (ATS APIs)
   score  roles.json [--profile profile.toml] [-o shortlist.json]   go or skip, fit 1-5, reasons
   pipeline roles.json [--profile profile.toml] [-o shortlist.json] verify, then score, keep live + go
@@ -35,6 +35,8 @@ def _profile(path):
     p = Path(path)
     if not p.exists():
         p = Path("profile.example.toml")
+        if not p.exists():
+            raise SystemExit(f"{path} not found. Copy profile.example.toml to profile.toml and edit it.")
         print(f"{path} not found, using {p}", file=sys.stderr)
     return profile_mod.load(p)
 

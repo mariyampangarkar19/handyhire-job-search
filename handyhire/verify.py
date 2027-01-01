@@ -44,10 +44,17 @@ def parse(url: str) -> tuple[str, dict] | None:
     return None
 
 
+def api_urls(ats: str, ids: dict) -> list[str]:
+    """Every API URL to try, in order. Greenhouse documents one host; EU boards also get the EU host first."""
+    if ats == "greenhouse":
+        hosts = (["boards-api.eu.greenhouse.io"] if ids["eu"] else []) + ["boards-api.greenhouse.io"]
+        return [f"https://{h}/v1/boards/{ids['board']}/jobs/{ids['job']}" for h in hosts]
+    return [api_url(ats, ids)]
+
+
 def api_url(ats: str, ids: dict) -> str:
     if ats == "greenhouse":
-        base = "boards-api.eu.greenhouse.io" if ids["eu"] else "boards-api.greenhouse.io"
-        return f"https://{base}/v1/boards/{ids['board']}/jobs/{ids['job']}"
+        return api_urls(ats, ids)[0]
     if ats == "lever":
         base = "api.eu.lever.co" if ids["eu"] else "api.lever.co"
         return f"https://{base}/v0/postings/{ids['board']}/{ids['job']}"
@@ -76,11 +83,14 @@ def check(url: str) -> Check:
     if not parsed:
         return Check(None, "unknown", "ATS not supported yet; check by hand")
     ats, ids = parsed
-    req = urllib.request.Request(api_url(ats, ids), headers={"User-Agent": UA, "Accept": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-            return interpret(ats, ids, r.status, json.load(r))
-    except urllib.error.HTTPError as e:
-        return interpret(ats, ids, e.code, None)
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
-        return Check(None, ats, f"network error: {e}")
+    result = Check(None, ats, "no API answered")
+    for url in api_urls(ats, ids):
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                return interpret(ats, ids, r.status, json.load(r))
+        except urllib.error.HTTPError as e:
+            result = interpret(ats, ids, e.code, None)
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
+            result = Check(None, ats, f"network error: {e}")
+    return result
