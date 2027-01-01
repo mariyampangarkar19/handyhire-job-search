@@ -1,0 +1,18 @@
+[
+ {"label": "go",   "country": "UAE", "title": "Backend Engineer", "key_skills": "Python, FastAPI, PostgreSQL, AWS, Docker", "description": "3+ years of experience building APIs."},
+ {"label": "go",   "country": "UAE", "title": "Full Stack Engineer", "key_skills": "React, TypeScript, Node.js, PostgreSQL", "description": "2-4 years experience. Fintech a plus."},
+ {"label": "go",   "country": "Germany", "title": "AI Engineer", "key_skills": "Python, LLM, RAG, LangChain, AWS", "description": "We offer visa sponsorship is available and relocation support. 3+ years of experience."},
+ {"label": "go",   "country": "India", "title": "Software Engineer", "key_skills": "Python, SQL, AWS, REST APIs", "description": "At least 2 years of professional experience."},
+ {"label": "go",   "country": "Netherlands", "title": "Data Engineer", "key_skills": "Python, SQL, ETL, AWS, Docker", "description": "Blue Card sponsorship available. 3 years experience."},
+ {"label": "go",   "country": "Ireland", "title": "Forward Deployed Engineer", "key_skills": "Python, TypeScript, LLM, SQL", "description": "Relocation package offered. Experience: 3 years in customer-facing engineering."},
+ {"label": "go",   "country": "UAE", "title": "Technical Analyst", "key_skills": "SQL, Python, REST APIs, ETL", "description": "Founded 12 years ago. 2+ years of experience as an analyst."},
+ {"label": "skip", "country": "UAE", "title": "Senior Backend Engineer", "key_skills": "Python, FastAPI, PostgreSQL", "description": "6+ years of experience."},
+ {"label": "skip", "country": "Germany", "title": "Backend Engineer", "key_skills": "Python, PostgreSQL, AWS", "description": "Applicants must already have the right to work in Germany. We cannot offer visa sponsorship."},
+ {"label": "skip", "country": "UAE", "title": "Java Developer", "key_skills": "Java, Spring Boot, Kafka", "description": "3 years of experience."},
+ {"label": "skip", "country": "Brazil", "title": "Software Engineer", "key_skills": "Python, AWS", "description": "Remote within Brazil."},
+ {"label": "skip", "country": "India", "title": "Staff Engineer", "key_skills": "Python, Go, Kubernetes", "description": "10+ years experience."},
+ {"label": "skip", "country": "UAE", "title": "Machine Learning Engineer", "key_skills": "Python, PyTorch, CUDA, Kubernetes, Spark, MLOps", "description": "Minimum of 7 years in ML."},
+ {"label": "skip", "country": "Ireland", "title": "Software Engineer", "key_skills": "Python, AWS", "description": "EU citizens only due to contract requirements."},
+ {"label": "skip", "country": "Netherlands", "title": "Engineering Lead", "key_skills": "Python, AWS", "description": "Lead a team of 8."},
+ {"label": "skip", "country": "UAE", "title": "iOS Engineer", "key_skills": "Swift, SwiftUI, Xcode, Combine, Core Data", "description": "3 years of experience."}
+]

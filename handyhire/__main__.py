@@ -4,6 +4,7 @@
   verify roles.json [-o roles.json]                             is each posting still open? (ATS APIs)
   score  roles.json [--profile profile.toml] [-o shortlist.json]   go or skip, fit 1-5, reasons
   pipeline roles.json [--profile profile.toml] [-o shortlist.json] verify, then score, keep live + go
+  eval   labelled.json [--profile profile.toml]                    accuracy of go/skip against labels
 
 Files are plain JSON lists in the same shape as examples/roles.example.json, so every step can be
 run, checked and edited on its own. tools/tracker.py adds the shortlist to the tracker.
@@ -42,10 +43,14 @@ def _profile(path):
 
 
 def cmd_verify(roles):
+    counts = {True: 0, False: 0, None: 0}
     for r in roles:
         c = check(r.get("url", ""))
         r["live"], r["live_detail"] = c.live, f"{c.ats}: {c.detail}"
+        counts[c.live] += 1
         print(f"{'LIVE' if c.live else 'DEAD' if c.live is False else '????'}  {r.get('company')} | {r.get('title')}  ({c.detail})", file=sys.stderr)
+    print(f"verified {counts[True] + counts[False]} of {len(roles)}: {counts[True]} live, {counts[False]} dead, "
+          f"{counts[None]} unknown (check those by hand)", file=sys.stderr)
     return roles
 
 
@@ -61,7 +66,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="handyhire", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("find"); f.add_argument("term"); f.add_argument("location"); f.add_argument("country")
-    for name in ("verify", "score", "pipeline"):
+    for name in ("verify", "score", "pipeline", "eval"):
         s = sub.add_parser(name); s.add_argument("roles")
         if name != "verify":
             s.add_argument("--profile", default="profile.toml")
@@ -76,6 +81,12 @@ def main(argv=None):
         _save(cmd_verify(_load(a.roles)), a.out)
     elif a.cmd == "score":
         _save(cmd_score(_load(a.roles), _profile(a.profile)), a.out)
+    elif a.cmd == "eval":
+        from .evaluate import evaluate
+        result = evaluate(_load(a.roles), _profile(a.profile))
+        for m in result.pop("misses"):
+            print("MISS", m, file=sys.stderr)
+        print(json.dumps(result))
     elif a.cmd == "pipeline":
         roles = [r for r in cmd_verify(_load(a.roles)) if r["live"] is not False]
         _save([r for r in cmd_score(roles, _profile(a.profile)) if r["go"]], a.out)

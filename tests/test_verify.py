@@ -58,3 +58,10 @@ def test_eu_greenhouse_falls_back_to_global_host(monkeypatch):
     assert c.live and c.title == "Engineer"
     assert tried == ["https://boards-api.eu.greenhouse.io/v1/boards/acme/jobs/1",
                      "https://boards-api.greenhouse.io/v1/boards/acme/jobs/1"]
+
+
+def test_crafted_links_are_refused():
+    assert parse("https://jobs.lever.co/acme/..%2F..%2Fadmin") is None
+    assert parse("https://boards.greenhouse.io/acme/jobs/1?x=1") is not None
+    assert parse("https://evil-greenhouse.io/acme/jobs/1") is None
+    assert parse("https://jobs.lever.co.evil.com/acme/abc") is None
